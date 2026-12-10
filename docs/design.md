@@ -31,7 +31,7 @@ khmer-rs is **one small Rust core, with no network access, exposed everywhere** 
 
 1. `normalize`: one standard order for Khmer text, per UTN #61, without changing how it looks.
 2. `check`: report sequences that are invalid under UTN #61 (the ones that render with dotted circles), with positions and reasons.
-3. `fold`: an aggressive search key (coeng da → ta, invisible characters removed, deprecated characters replaced, visual confusables merged). Never used for display.
+3. `fold`: an aggressive search key (normalized, invisible characters removed, deprecated characters replaced; lookalike sequences are merged separately by `skeleton`). Never used for display.
 4. `legacy`: legacy fonts ↔ Unicode for the encodings people actually have (Limon and ABC first), in plain text and in `.docx` and `.odt` with formatting kept.
 5. `numbers`: numbers, money, dates, times, percentages and phone numbers to Khmer words, and back.
 6. `split`: syllable clusters and words, optionally inserting zero-width spaces.
@@ -95,7 +95,7 @@ A port of **khnormal**, the MIT reference implementation in UTN #61 by SIL Globa
 
 Output is never longer than input and renders the same. Modern Khmer (`km`) by default; Middle Khmer (`xhm`) as an option, as in the reference.
 
-**Implementation:** a faithful port. The reference's replacement rules use look-ahead, which Rust's `regex` crate does not support, so they run on `fancy-regex` (backtracking, like Python's `re`), one short syllable at a time. `check`'s variable-length look-behind is evaluated by hand. If `fancy-regex` breaks the WASM size budget in M2, the rules are rewritten by hand with the differential test as the safety net. The reference's coeng da → ta step is part of `normalize` (the two render identically); its lunar-date rules can never fire inside a syllable and are not ported. The Python reference (and SIL's TypeScript `khmer-normalizer`) run as **differential oracles** over large corpora: any disagreement fails the build until it is explained.
+**Implementation:** a faithful port. The reference's replacement rules use look-ahead, which Rust's `regex` crate does not support, so they run on `fancy-regex` (backtracking, like Python's `re`), one short syllable at a time. `check`'s variable-length look-behind is evaluated by hand. If `fancy-regex` breaks the WASM size budget in M2, the rules are rewritten by hand with the differential test as the safety net. The reference's coeng da → ta step is part of `normalize` (the two render identically); its lunar-date rules can never fire inside a syllable and are not ported. The Python reference runs as the **differential oracle** over large corpora (SIL's TypeScript `khmer-normalizer` fixtures are golden cases): any disagreement fails the build until it is explained.
 
 ### 5.3 `check`
 
