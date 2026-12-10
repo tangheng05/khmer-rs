@@ -83,22 +83,39 @@ pub fn check(text: &str, lang: Lang) -> Vec<Problem> {
     problems
 }
 
-/// Matches `prefix` + `rest` and returns the end of group 1. Whether a match exists depends
-/// only on the first char and a syllable is short, so only a window of `rest` is searched,
-/// unless the match reaches the window's edge (a long Middle Khmer final coeng).
+/// Matches `prefix` + `rest` and returns the end of the match. Whether a match exists depends
+/// only on the first char, and every part of a syllable is short except a Middle Khmer final
+/// coeng run (`FCOENG`, the pattern's last part), so only a window of `rest` is searched and a
+/// match that reaches the window's edge is extended over `17D2 NonRo` pairs, as the greedy `+`
+/// would.
 fn match_windowed(syl: &Regex, prefix: &str, rest: &str) -> Option<usize> {
     const WINDOW: usize = 64;
-    let with_prefix = |s: &str| match prefix {
-        "" => match_end(syl, s),
-        _ => match_end(syl, &format!("{prefix}{s}")),
+    let Some((cut, _)) = rest.char_indices().nth(WINDOW) else {
+        return match_prefixed(syl, prefix, rest);
     };
-    if let Some((cut, _)) = rest.char_indices().nth(WINDOW) {
-        let end = with_prefix(&rest[..cut]);
-        if end.is_none_or(|e| e + 32 < prefix.len() + cut) {
-            return end;
-        }
+    let end = match_prefixed(syl, prefix, &rest[..cut])?;
+    if end + 32 < prefix.len() + cut {
+        return Some(end);
     }
-    with_prefix(rest)
+    let mut pos = end - prefix.len();
+    while let Some(pair) = coeng_pair(&rest[pos..]) {
+        pos += pair;
+    }
+    Some(prefix.len() + pos)
+}
+
+/// Byte length of `17D2 NonRo` at the start of `s`.
+fn coeng_pair(s: &str) -> Option<usize> {
+    let mut chars = s.chars();
+    let non_ro = |c: char| matches!(c, '\u{1780}'..='\u{1799}' | '\u{179B}'..='\u{17A2}' | '\u{17A5}'..='\u{17B3}');
+    (chars.next() == Some('\u{17D2}') && chars.next().is_some_and(non_ro)).then_some(6)
+}
+
+fn match_prefixed(syl: &Regex, prefix: &str, text: &str) -> Option<usize> {
+    match prefix {
+        "" => match_end(syl, text),
+        _ => match_end(syl, &format!("{prefix}{text}")),
+    }
 }
 
 /// Whether the syllable pattern can match at the start of `rest`: every alternative begins
@@ -116,7 +133,8 @@ fn can_start(rest: &str) -> bool {
 
 /// The pattern is `^(...)`, so the whole match is group 1.
 fn match_end(syl: &Regex, text: &str) -> Option<usize> {
-    syl.find(text).unwrap().map(|m| m.end())
+    // Inputs are at most a window long, so the engine's limits are never reached.
+    syl.find(text).ok().flatten().map(|m| m.end())
 }
 
 /// Renders problems the way `khtest` does: `◌` before marks with no base and `!c!` around
@@ -198,5 +216,25 @@ mod tests {
         let problems = check(&s, Lang::Km);
         assert!(t.elapsed().as_secs_f32() < 1.0);
         assert!(!problems.is_empty());
+    }
+
+    #[test]
+    fn long_final_coeng_run_does_not_panic() {
+        let s = format!(
+            "\u{1780}\u{17B6}\u{200D}{}",
+            "\u{17D2}\u{1780}".repeat(1_000_010)
+        );
+        assert!(check(&s, Lang::Xhm).is_empty());
+    }
+
+    #[test]
+    fn many_long_final_coengs_are_fast() {
+        for start in ["\u{1780}\u{17B6}", "\u{17B6}"] {
+            let syllable = format!("{start}\u{200D}{}", "\u{17D2}\u{1780}".repeat(28));
+            let s = syllable.repeat(40_000);
+            let t = std::time::Instant::now();
+            let _ = check(&s, Lang::Xhm);
+            assert!(t.elapsed().as_secs_f32() < 1.0, "{start:?}");
+        }
     }
 }
