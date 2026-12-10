@@ -23,7 +23,7 @@ Each milestone ends with something people can use. Design: [docs/design.md](docs
 - [x] Differential test against the reference on the corpus: zero unexplained disagreements
 - [x] Properties (idempotent, never longer, fold ∘ normalize = fold); fuzz targets; criterion benchmarks
 - [x] CLI: `khmer normalize | check | fold | skeleton`
-- [ ] Publish `khmer` 0.1 to crates.io
+- [x] Publish `khmer` 0.1 to crates.io
 
 ## M2: Website v1, Text doctor
 
