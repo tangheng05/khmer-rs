@@ -8,3 +8,7 @@ pkg/
 __pycache__/
 *.so
 .DS_Store
+/corpus
+crates/khmer/fuzz/target
+crates/khmer/fuzz/corpus
+crates/khmer/fuzz/artifacts
