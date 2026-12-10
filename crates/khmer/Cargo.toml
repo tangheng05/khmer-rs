@@ -4,6 +4,7 @@ description = "Khmer text tools: normalize, check, fold and confusable skeletons
 keywords = ["khmer", "unicode", "normalization", "cambodia", "text"]
 categories = ["text-processing", "internationalization"]
 readme = "../../README.md"
+exclude = ["tests/golden.rs"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
