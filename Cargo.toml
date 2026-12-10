@@ -9,3 +9,7 @@ rust-version = "1.88"
 license = "MIT"
 repository = "https://github.com/tangheng05/khmer-rs"
 authors = ["Draxler <76139625+tangheng05@users.noreply.github.com>"]
+
+# The regex engine is slow unoptimized; this keeps debug tests quick.
+[profile.dev.package."*"]
+opt-level = 2

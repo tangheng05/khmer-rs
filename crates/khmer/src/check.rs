@@ -41,7 +41,10 @@ pub fn check(text: &str, lang: Lang) -> Vec<Problem> {
     let mut pos = 0;
     while pos < text.len() {
         let rest = &text[pos..];
-        if let Some(end) = match_windowed(syl, "", rest) {
+        if let Some(end) = can_start(rest)
+            .then(|| match_windowed(syl, "", rest))
+            .flatten()
+        {
             let matched = &rest[..end];
             let mut chars = matched.chars();
             if let (Some(c), None) = (chars.next(), chars.next()) {
@@ -85,20 +88,35 @@ pub fn check(text: &str, lang: Lang) -> Vec<Problem> {
 /// unless the match reaches the window's edge (a long Middle Khmer final coeng).
 fn match_windowed(syl: &Regex, prefix: &str, rest: &str) -> Option<usize> {
     const WINDOW: usize = 64;
+    let with_prefix = |s: &str| match prefix {
+        "" => match_end(syl, s),
+        _ => match_end(syl, &format!("{prefix}{s}")),
+    };
     if let Some((cut, _)) = rest.char_indices().nth(WINDOW) {
-        let end = match_end(syl, &format!("{prefix}{}", &rest[..cut]));
+        let end = with_prefix(&rest[..cut]);
         if end.is_none_or(|e| e + 32 < prefix.len() + cut) {
             return end;
         }
     }
-    match_end(syl, &format!("{prefix}{rest}"))
+    with_prefix(rest)
 }
 
+/// Whether the syllable pattern can match at the start of `rest`: every alternative begins
+/// with a base, a deprecated character or a character outside U+1780–U+17D2.
+fn can_start(rest: &str) -> bool {
+    rest.chars().next().is_some_and(|c| {
+        crate::category(c) == crate::Category::Base
+            || matches!(
+                c,
+                '\u{17A3}' | '\u{17A4}' | '\u{17B4}' | '\u{17B5}' | '\u{25CC}'
+            )
+            || !('\u{1780}'..='\u{17D2}').contains(&c)
+    })
+}
+
+/// The pattern is `^(...)`, so the whole match is group 1.
 fn match_end(syl: &Regex, text: &str) -> Option<usize> {
-    syl.captures(text)
-        .unwrap()
-        .and_then(|c| c.get(1))
-        .map(|m| m.end())
+    syl.find(text).unwrap().map(|m| m.end())
 }
 
 /// Renders problems the way `khtest` does: `◌` before marks with no base and `!c!` around
