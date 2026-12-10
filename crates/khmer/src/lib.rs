@@ -1,5 +1,14 @@
 //! Khmer text tools: normalization, checking, folding and confusable skeletons,
 //! following Unicode Technical Note #61.
+//!
+//! ```
+//! use khmer::{check, confusable, fold, normalize, FoldOptions, Lang};
+//!
+//! assert_eq!(normalize("ខែ្មរ"), "ខ្មែរ"); // vowel typed before the subscript
+//! assert!(check("ខ្មែរ", Lang::Km).is_empty());
+//! assert_eq!(fold("ខ្មែរ\u{200B}ភាសា", FoldOptions::default()), "ខ្មែរភាសា");
+//! assert!(confusable("ឪ", "ឱ"));
+//! ```
 #![forbid(unsafe_code)]
 
 mod category;
