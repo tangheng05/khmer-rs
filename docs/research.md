@@ -50,3 +50,9 @@ What was found while designing khmer-rs (10 December 2026), with sources. Re-che
 ## Data for testing (not shipped)
 
 - Khmer Wikipedia dumps (CC BY-SA), the FineWeb-2 Khmer subset (used to train the Bayon model), and the [Khmer Word Search paper](https://arxiv.org/abs/2112.08918) for search cases.
+
+## Upstream questions
+
+Places where we think the reference (`tools/oracle/khnormal.py`) may be wrong. khmer-rs ports it as written until the author decides.
+
+1. **Middle Khmer final coeng is marked in the wrong place.** For `lang="xhm"`, `khnormal` runs `re.sub(r"([ា-ៅ]្)", "‍\\1", txt)`, which puts U+200D *before the vowel*. `FCOENG` in `khtest` expects U+200D directly before the coeng, and the re-categorization (base after U+200D or U+17D2 takes the previous category) only keeps a final coeng after the vowel when U+200D comes after the vowel. Result: `1780 17B6 17D2 1784` (កា្ង) normalizes to `1780 17D2 1784 17B6 200D`, which moves the final coeng before the vowel and renders differently. The replacement was probably meant to be `"\\1"` split as vowel, `200D`, coeng.

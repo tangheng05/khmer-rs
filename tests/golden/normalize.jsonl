@@ -1,0 +1,94 @@
+{"op": "normalize", "lang": "km", "input": "ស៊ី", "expected": "ស៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សីុ", "expected": "ស៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សុី", "expected": "ស៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស៉ី", "expected": "ស៉ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ម៉ី", "expected": "ម៉ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "មីុ", "expected": "ម៉ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "មុី", "expected": "ម៉ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ម៊ី", "expected": "ម៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "កណ្ដាល", "expected": "កណ្តាល", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "កណ្តាល", "expected": "កណ្តាល", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "បន្ត", "expected": "បន្ត", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "បន្ដ", "expected": "បន្ត", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ខ្មែរ", "expected": "ខ្មែរ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ខែ្មរ", "expected": "ខ្មែរ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្ត្រី", "expected": "ស្ត្រី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្រ្តី", "expected": "ស្ត្រី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្ដ្រី", "expected": "ស្ត្រី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្រ្ដី", "expected": "ស្ត្រី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្ដី្រ", "expected": "ស្ត្រី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្តី្រ", "expected": "ស្ត្រី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្រី្ដ", "expected": "ស្ត្រី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្រី្ត", "expected": "ស្ត្រី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "កុំ", "expected": "កុំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "កំុ", "expected": "កុំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ចាំ", "expected": "ចាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ចំា", "expected": "ចាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "លោក", "expected": "លោក", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "លេាក", "expected": "លោក", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "លាេក", "expected": "លោក", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ធ្វើ", "expected": "ធ្វើ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ធើ្វ", "expected": "ធ្វើ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ធ្វេី", "expected": "ធ្វើ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ធ្វីេ", "expected": "ធ្វើ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ម្យ៉ាង", "expected": "ម្យ៉ាង", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ម៉្យាង", "expected": "ម្យ៉ាង", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្រ៊ី", "expected": "ស្រ៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស៊្រី", "expected": "ស្រ៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្រុី", "expected": "ស្រ៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្រីុ", "expected": "ស្រ៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សុី្រ", "expected": "ស្រ៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សីុ្រ", "expected": "ស្រ៊ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស្រ៉ី", "expected": "ស្រ៉ី", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស៊ើប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស៊េីប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស៊ីេប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សុើប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សើុប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សុេីប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សុីេប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សីុេប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សីេុប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សេុីប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សេីុប", "expected": "ស៊ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស៉េីប", "expected": "ស៉ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស៉ីេប", "expected": "ស៉ើប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស៊ាំ", "expected": "ស៊ាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សំុា", "expected": "ស៊ាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សុំា", "expected": "ស៊ាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សំុំា", "expected": "ស៊ាំំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សាុំ", "expected": "ស៊ាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សុាំ", "expected": "ស៊ាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ស៉ាំ", "expected": "ស៉ាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សាំុ", "expected": "ស៊ាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "សាំុ", "expected": "ស៊ាំ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឡ", "expected": "ឡ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ទ្ប", "expected": "ទ្ប", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឫ", "expected": "ឫ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ប្ញ", "expected": "ប្ញ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឬ", "expected": "ឬ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ប្ញុ", "expected": "ប្ញុ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ញ", "expected": "ញ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឭា", "expected": "ឭា", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឮា", "expected": "ឮា", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ព្ញា", "expected": "ព្ញា", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឭ", "expected": "ឭ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ព្ញ", "expected": "ព្ញ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឮ", "expected": "ឮ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ព្ញុ", "expected": "ព្ញុ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឭុ", "expected": "ឭុ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឰ", "expected": "ឰ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ព្ឋ", "expected": "ព្ឋ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឱ", "expected": "ឱ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឧិ", "expected": "ឧិ", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឧ៌", "expected": "ឧ៌", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "ឧ៍", "expected": "ឧ៍", "source": "sillsdev/khmer-normalizer fixtures (MIT)"}
+{"op": "normalize", "lang": "km", "input": "Hello ខ្មែរ 👋\r\nabc", "expected": "Hello ខ្មែរ 👋\r\nabc", "source": "khmer-rs", "note": "mixed text"}
+{"op": "normalize", "lang": "km", "input": "ា", "expected": "ា", "source": "khmer-rs", "note": "leading vowel"}
+{"op": "normalize", "lang": "km", "input": "្", "expected": "្", "source": "khmer-rs", "note": "lone coeng"}
+{"op": "normalize", "lang": "km", "input": "‌ក", "expected": "‌ក", "source": "khmer-rs", "note": "leading ZWNJ"}
+{"op": "normalize", "lang": "km", "input": "ខ្មែរ​ភាសា", "expected": "ខ្មែរ​ភាសា", "source": "khmer-rs", "note": "ZWSP between words"}
+{"op": "normalize", "lang": "km", "input": "ស្ដី", "expected": "ស្តី", "source": "khmer-rs", "note": "coeng da"}
+{"op": "normalize", "lang": "km", "input": "ធម៌", "expected": "ធម៌", "source": "khmer-rs", "note": "robat"}
+{"op": "normalize", "lang": "km", "input": "ខែ្មរ", "expected": "ខ្មែរ", "source": "khmer-rs", "note": "vowel before coeng"}
+{"op": "normalize", "lang": "xhm", "input": "កា្ង", "expected": "ក្ងា‍", "source": "khmer-rs", "note": "Middle Khmer final coeng"}

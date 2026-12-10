@@ -1,0 +1,4 @@
+{"op": "check", "lang": "km", "input": "ខ្មែរ", "expected": null, "source": "khmer-rs", "note": "valid word"}
+{"op": "check", "lang": "km", "input": "ា", "expected": "◌ា", "source": "khmer-rs", "note": "leading vowel"}
+{"op": "check", "lang": "km", "input": "ខែ្មរ", "expected": "ខែ◌្មរ", "source": "khmer-rs", "note": "vowel before coeng"}
+{"op": "check", "lang": "km", "input": "ឣ", "expected": null, "source": "khmer-rs", "note": "deprecated independent vowel"}
