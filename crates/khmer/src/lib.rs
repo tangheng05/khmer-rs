@@ -5,6 +5,8 @@
 mod category;
 mod check;
 mod cluster;
+mod confusable;
+mod fold;
 mod normalize;
 mod patterns;
 
@@ -13,6 +15,8 @@ pub use category::{category, Category};
 pub use check::mark;
 pub use check::{check, Problem, ProblemKind};
 pub use cluster::{clusters, Cluster, Clusters};
+pub use confusable::{confusable, skeleton};
+pub use fold::{fold, FoldOptions};
 pub use normalize::{normalize, normalize_with, Change, Normalized, Reason};
 
 /// Version of the normalization rules; output is stable within a version.

@@ -1,0 +1,20 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 87a74edcb52fe572ffd1e1e00bc3f02f01c4e92cf15df734b7a9a4cdd6f8dde1 # shrinks to x = "\u{200d}កា\u{17b7}"
+cc d02046f0cbd2856ec09de264317fe0b41abfb55b459fe93475c8afca431b0a6e # shrinks to x = "ក\u{200d}ាកា"
+cc c3b0b2bebd96aef8f938b8a8c0f7b228bb80f7732eace1243d93455e8bb6761d # shrinks to x = "ក\u{200d}ាកា"
+cc 0df496b293c56c4739fb23279666baa1fd9f475b3998369ea622face88cc7f46 # shrinks to x = "ក\u{200d}កា"
+cc a0d486e6b49b37cca53bbceec011bec2bcb2d9454987bd0bd7515dedb6f58c94 # shrinks to x = "ឫ\u{17cc}"
+cc 4fd76a2710ecda1856991b66751070faa6e31eccca6ba14bdf35b0b14920c48f # shrinks to x = "ក\u{200d}កា"
+cc 5e1aeaca890357cbf3af5ed11b601fe540ff9e7f04124121e8729a6591243574 # shrinks to x = "កា\u{17d2}ឣ"
+cc b7ee33b66b0cde8baff81794719f8da3729e3327e7ea71bb97217db775def9e9 # shrinks to x = "ក\u{17bb}េ\u{17b7}"
+cc e4229616f83cde0303cbd3133792d8f67bab22d1d32bf040b54ebfcc5190c110 # shrinks to x = "កេ\u{17b8}ាក"
+cc 46087780cd923cd34f91e8d9cf34347e0119a70af85b4b19ba97c757b8e17e86 # shrinks to x = "ក\u{17c9}\u{17b8}\u{200b}េា"
+cc 62ea902b52bd3cb85d048607303df9d06e5da2c96a5ec94cf5b6c91659fcc2d7 # shrinks to x = "ក\u{17d2}\u{200c}ដ"
+cc 43b06471631c8b43483969511cac7dd071697cc285cb2a48ac06c2bad5bce83d # shrinks to x = "ឤ\u{17bb}ើ"
+cc 10c5fd36549f464b78522d9b46d433a5adcc65b78890771c2d46a930a51ebd4c # shrinks to x = "កា\u{17bb}ើ"
+cc 0d6e2b7b490d111bb8d17185da04ba9557ecaab800e493d6be55b1d043c109a4 # shrinks to x = "ក\u{17bb}ើ\u{17bb}"
