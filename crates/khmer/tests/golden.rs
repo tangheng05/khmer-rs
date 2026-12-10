@@ -64,3 +64,31 @@ fn normalize_golden() {
         failures.join("\n")
     );
 }
+
+#[test]
+fn check_golden() {
+    let cases = cases("check");
+    assert!(!cases.is_empty());
+    let mut failures = Vec::new();
+    for case in &cases {
+        let input = case["input"].as_str().unwrap();
+        let expected = case["expected"].as_str();
+        let got = khmer::mark(input, &khmer::check(input, lang(case)));
+        if got.as_deref() != expected {
+            failures.push(format!(
+                "[{}] {}\n  expected {:?}\n  got      {:?}",
+                case["source"].as_str().unwrap_or("?"),
+                hex(input),
+                expected,
+                got
+            ));
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} of {} failed:\n{}",
+        failures.len(),
+        cases.len(),
+        failures.join("\n")
+    );
+}

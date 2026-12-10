@@ -3,11 +3,15 @@
 #![forbid(unsafe_code)]
 
 mod category;
+mod check;
 mod cluster;
 mod normalize;
 mod patterns;
 
 pub use category::{category, Category};
+#[doc(hidden)]
+pub use check::mark;
+pub use check::{check, Problem, ProblemKind};
 pub use cluster::{clusters, Cluster, Clusters};
 pub use normalize::{normalize, normalize_with, Change, Normalized, Reason};
 

@@ -8,7 +8,11 @@ use khmer::{normalize_with, Lang};
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let op = args.first().map(String::as_str).unwrap_or("normalize");
-    let lang = match args.iter().position(|a| a == "--lang").and_then(|i| args.get(i + 1)) {
+    let lang = match args
+        .iter()
+        .position(|a| a == "--lang")
+        .and_then(|i| args.get(i + 1))
+    {
         Some(l) if l == "xhm" => Lang::Xhm,
         _ => Lang::Km,
     };
