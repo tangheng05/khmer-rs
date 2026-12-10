@@ -1,77 +1,93 @@
 # Roadmap
 
-Each milestone ends with something people can use. The design is in [docs/design.md](docs/design.md).
+Each milestone ends with something people can use. Design: [docs/design.md](docs/design.md). Research: [docs/research.md](docs/research.md).
 
 ## M0: Foundations
 
-- [ ] Cargo workspace (`crates/khmer`, `crates/khmer-cli`), MIT license, toolchain and rustfmt as in khqr-rs
-- [ ] CI: `cargo fmt --check`, `clippy -D warnings`, `cargo test`, WASM build check
-- [ ] Golden test format (`tests/golden/*.jsonl`: `input`, `expected`, `source`) and a runner
-- [ ] Syllable cluster splitting (every other module needs it)
-- [ ] Licenses of the tools in [docs/prior-art.md](docs/prior-art.md) re-checked and noted
+- [ ] Cargo workspace (`crates/khmer`, `crates/khmer-cli`), MIT, toolchain and rustfmt as in khqr-rs
+- [ ] CI on Linux, macOS, Windows: fmt, clippy `-D warnings`, tests, WASM build
+- [ ] Golden test format (`tests/golden/*.jsonl`) and runner
+- [ ] Character categories (UTN #61) and `cluster` iterator
+- [ ] `tools/oracle/`: run khnormal (Python) and khmer-normalizer (TS) on any input
+- [ ] Test corpus script (Khmer Wikipedia, FineWeb-2 Khmer sample), kept out of git
 
-## M1: Normalize
+## M1: Normalize, check, fold
 
-- [ ] `normalize::safe`: reorder clusters per UTN #61
-- [ ] `normalize::fix`: known typing mistakes with one intended form
-- [ ] Change report with byte and character positions
-- [ ] Properties: idempotent; leaves non-Khmer text alone
-- [ ] Cross-check script against SIL khmer-normalizer; disagreements reviewed
-- [ ] `khmer normalize` in the CLI
-- [ ] Fuzz target
+- [ ] `normalize` ported from khnormal: category sort, invisible-character cleanup, "do not use" replacements, shifter rules, robat and coeng ro order
+- [ ] Change list with spans and reason codes
+- [ ] `check` (khtest counterpart) with reasons
+- [ ] `fold`: coeng da → ta, deprecated characters, confusables, invisible characters, digit option
+- [ ] `confusable` skeletons from UTN #61's tables
+- [ ] `RULES_VERSION`
+- [ ] Differential test against both oracles on the corpus: zero unexplained disagreements
+- [ ] Properties (idempotent, never longer, fold ∘ normalize = fold); fuzz targets; criterion benchmarks
+- [ ] CLI: `khmer normalize | check | fold`
 - [ ] Publish `khmer` 0.1 to crates.io
 
-## M2: Website, first version
+## M2: Website v1, Text doctor
 
-- [ ] `crates/khmer-wasm` with wasm-bindgen
-- [ ] `web/`: SvelteKit + Svelte 5 + TypeScript, static, Khmer and English
-- [ ] Fix text page with highlighted changes
-- [ ] Self-hosted Khmer fonts; no third-party requests
-- [ ] Offline after first visit (service worker)
-- [ ] Playwright tests; deploy to Cloudflare Pages
-- [ ] Publish `khmer-rs` to npm
+- [ ] `crates/khmer-wasm`; publish `khmer-rs` to npm
+- [ ] `web/`: SvelteKit 3, Svelte 5, TypeScript, Tailwind 4, Paraglide; Khmer and English
+- [ ] Text doctor home: findings, highlighted changes, one-click fixes, copy
+- [ ] Web Worker, offline service worker, installable PWA
+- [ ] Self-hosted fonts, no third-party requests, WCAG 2.2 AA
+- [ ] Vitest, Playwright (desktop and mobile), Lighthouse budgets in CI
+- [ ] Deploy to Cloudflare Pages
 
-## M3: Legacy fonts
+## M3: Legacy text
 
-- [ ] Limon map tables in `data/`, with source and license
-- [ ] `legacy::to_unicode` for plain text, then `normalize`
-- [ ] Legacy text detector with a confidence score
-- [ ] ABC tables
-- [ ] Cross-check against the JS converter
-- [ ] Website: convert legacy text page; fix text page offers conversion when it detects legacy text
+- [ ] Licensing decision (design §11), then `crates/khmer-legacy`
+- [ ] Limon and ABC tables; visual → logical reordering; then `normalize`
+- [ ] Byte, cp1252-string and Private Use Area inputs
+- [ ] Unicode → legacy
+- [ ] `legacy::detect` with confidence; font-name → encoding table
+- [ ] Other encodings (ABC-ZWSP, ABC2, ABC3, Baidok, FK, Kaoh Kong, Khek, Rasmei, Truth)
+- [ ] Differential test against KhmerConverter
+- [ ] Website: the doctor detects legacy text and offers conversion
 
-## M4: .docx
+## M4: Office documents
 
-- [ ] `crates/khmer-docx`: runs, styles, headers, footers, footnotes
-- [ ] Merge split runs; replace the font; copy every other part unchanged
-- [ ] Conversion report
-- [ ] Hand-checked set of real legacy documents (with permission)
-- [ ] Fuzz target
-- [ ] Website: drop a file, convert in a Web Worker, download
+- [ ] `crates/khmer-office`: streaming rewrite of `.docx` parts, every other entry copied byte for byte
+- [ ] Effective-font resolution through styles; run merging; `w:sym`
+- [ ] Complex-script properties (`w:cs` font, `szCs`, `bCs`, `iCs`, language)
+- [ ] Font choice; conversion report
+- [ ] `.odt`
+- [ ] Zip-bomb and size caps; fuzzing
+- [ ] Real-document test set (with permission), checked by hand and in Word, LibreOffice and Google Docs
+- [ ] Website: Convert a document page; Android share target
 
 ## M5: Bot
 
-- [ ] `bot/` with teloxide: `.docx` in, `.docx` out; text normalize or convert; Khmer and English
-- [ ] Memory only, 20 MB cap, rate limit; nothing stored or logged
+- [ ] `bot/` (teloxide): documents in and out, text doctor, `/say`, `/read`, `/split`, inline mode
+- [ ] Mini App button opening the website for on-device conversion
+- [ ] Memory only, 20 MB cap, rate limits; nothing stored or logged
 - [ ] Deploy to the VPS
 
 ## M6: Numbers
 
-- [ ] `numbers::say`: cardinals, decimals, riel and dollars, dates, times, percentages, phone numbers
-- [ ] `numbers::read`: the reverse, for speech-to-text transcripts
-- [ ] `read(say(n)) == n` property
-- [ ] Cross-check against Tha
-- [ ] Website numbers page; `/say` and `/read` in the bot
+- [ ] Compare hand-written rules with Tha's grammars running under `rustfst`; pick by accuracy, size and speed
+- [ ] `say`: cardinals, decimals, ordinals, riel and dollars, dates, times, percentages, phone numbers, ranges
+- [ ] `read` for speech-to-text transcripts
+- [ ] `read(say(n)) == n`; differential test against Tha and CLDR
+- [ ] Website Numbers page; bot commands
 
-## M7: Python and word splitting
+## M7: Words and Python
 
-- [ ] `crates/khmer-py` with PyO3 and maturin; publish `khmer-rs` to PyPI
-- [ ] Try it as samleng-tts's text front end
-- [ ] `split::words` (building on chamkho); website split page
+- [ ] `split`: dictionary splitter (building on chamkho) and ICU4X LSTM behind a feature; measure both; `insert_zwsp`
+- [ ] `crates/khmer-py`; publish `khmer-rs` wheels to PyPI
+- [ ] Use it as samleng-tts's text front end; use `read` in the speech-to-text project
+- [ ] Website Words page
+
+## M8: Integrations
+
+- [ ] `khmer lint` for translation files and a GitHub Action
+- [ ] tantivy tokenizer
+- [ ] Offer normalization and folding upstream to charabia (Meilisearch)
+- [ ] checksen: normalize and fold before rules; Khmer confusable names
 
 ## Later
 
+- Postgres extension (pgrx) for Khmer full-text search
 - `.xlsx` and `.pptx`
-- More legacy font families
+- HarfBuzz-based "renders the same" checker as a published tool
 - Spell checking
-- A checksen feature that normalizes text before its rules run

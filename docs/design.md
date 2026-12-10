@@ -1,151 +1,274 @@
 # khmer-rs design
 
-Status: draft for review, 10 December 2026.
+Status: draft v2 for review, 10 December 2026. Sources for every claim are in [research.md](research.md); licenses are in [prior-art.md](prior-art.md).
 
-## Why
+## 1. Why
 
-Khmer text is hard for software in ways that Latin text is not:
+Software handles Khmer text badly in four ways:
 
-- **The same word can be stored in different orders.** Khmer Unicode lets a typist enter subscripts, vowels and signs in more than one order that all look the same on screen. Unicode's own normalization (NFC) does not fix this, so search, matching, deduplication and spell checking miss text that looks identical.
-- **Old documents use legacy fonts.** Many government, school and office files are still typed in Limon or ABC fonts, which put Latin letters under Khmer-looking glyphs. Copy the text out, search it, or open it without the font, and it is gibberish.
-- **Speech systems need numbers spelled out, and back.** "15,000៛" must become words before a TTS voice can read it, and a speech-to-text transcript must turn words back into "15,000៛".
-- **There are no spaces between words.** Line breaking, search, word counts and spell checking all need a word splitter first.
+1. **One word, many encodings.** Khmer Unicode lets the parts of a syllable be typed in different orders that look the same on screen. Unicode's own normalization (NFC) does not help: only two Khmer characters have a combining class, so NFC reorders nothing. Search, deduplication, spell checking and scam rules miss text that looks identical. Coeng ta (្ត) and coeng da (្ដ) look the same in modern fonts, and Unicode Technical Note #61 found that people mistype them constantly.
+2. **Legacy fonts.** Many office, school and government files are still typed in Limon, ABC and other pre-Unicode fonts, which draw Khmer shapes over Latin bytes. Copy, search or open them without the font and you get gibberish. Older software (AutoCAD, some print shops) still needs the reverse direction.
+3. **Numbers in speech.** Text-to-speech needs "15,000៛" as words; speech-to-text needs the words back as "15,000៛".
+4. **No spaces between words.** Line breaking, search, word counts and spell checking all need a word splitter.
 
-Good open tools exist for most of these, but each in a different language (Python, JavaScript, C), with different licenses, and none of them runs everywhere. There is also no open tool that converts a legacy-font **.docx** into Unicode while keeping its formatting.
+Open tools exist for parts of this, but in Python, JavaScript and C, under mixed licenses, and none runs in a browser, in Python and in Rust from one implementation. **No open tool converts a legacy `.docx` while keeping its formatting**, and none checks Khmer text for invalid or confusable sequences from a browser.
 
-khmer-rs puts these pieces in **one small, fast Rust library with no network access** that runs in a browser, in Python, on a server, in a CLI and in a Telegram bot, the same way [khqr-rs](https://github.com/tangheng05/khqr-rs) does for KHQR. Ordinary users get a website and a bot.
+khmer-rs is **one small Rust core, with no network access, exposed everywhere** (crate, CLI, WASM, Python, a website, a Telegram bot), in the same way [khqr-rs](https://github.com/tangheng05/khqr-rs) is for KHQR.
 
-It is also the shared text layer for the author's other projects: samleng-tts (text → speech front end), the planned Khmer speech-to-text project (speech → text, numbers back to digits), and checksen (normalizing text before scam rules match it).
+## 2. Who it is for
 
-## Goals
+| Who | What they do with it |
+|---|---|
+| Office and school workers with old documents | Drop a Limon `.docx` on the website or send it to the bot; get a Unicode file back with the same layout. |
+| Anyone pasting Khmer text | The website checks it: legacy text, invalid sequences, coeng da/ta, mixed digits. Fix in one click. |
+| Developers | The crate, npm and PyPI packages; a CLI and GitHub Action that lint Khmer strings in translation files; search tokenizers. |
+| Search and NLP | Normalization and a search key (`fold`) for indexes, plus word splitting. |
+| The author's projects | samleng-tts (text front end), Khmer speech-to-text (numbers back to digits), checksen (normalize and fold before rules; Khmer lookalike names). |
 
-1. **Normalize** Khmer text to one standard order, following Unicode Technical Note #61 (Khmer Encoding Structure).
-2. **Convert legacy fonts** (Limon, then ABC) to Unicode: plain text first, then **.docx with formatting kept**.
-3. **Verbalize and de-verbalize** numbers, money, dates, times, percentages and phone numbers, in both directions.
-4. **Split** text into syllable clusters and words.
-5. Run **everywhere** from one core: Rust crate, CLI, WASM (browser and Node), Python wheels.
-6. A **website** where anyone can fix text or convert a file, entirely in their browser, offline after the first visit.
-7. A **Telegram bot** that does the same for people who live in Telegram.
+## 3. Goals, non-goals, anti-goals
 
-## Non-goals
+**Goals**
 
-- Spell checking and grammar (maybe later, once normalization and splitting are solid).
-- OCR, speech, translation, transliteration to Latin script.
-- Old binary `.doc`, PDF, `.xlsx` and `.pptx` (`.xlsx`/`.pptx` may come after `.docx`).
-- Fonts and rendering (shaping is the OS's and HarfBuzz's job).
-- A model of any kind. Everything here is rules and tables, deterministic and explainable.
+1. `normalize`: one standard order for Khmer text, per UTN #61, without changing how it looks.
+2. `check`: report sequences that are invalid under UTN #61 (the ones that render with dotted circles), with positions and reasons.
+3. `fold`: an aggressive search key (coeng da → ta, invisible characters removed, deprecated characters replaced, visual confusables merged). Never used for display.
+4. `legacy`: legacy fonts ↔ Unicode for the encodings people actually have (Limon and ABC first), in plain text and in `.docx` and `.odt` with formatting kept.
+5. `numbers`: numbers, money, dates, times, percentages and phone numbers to Khmer words, and back.
+6. `split`: syllable clusters and words, optionally inserting zero-width spaces.
+7. Same answer on every surface, fast enough for a whole book in a browser.
+8. A website that works offline and never uploads anything, and a bot for people who live in Telegram.
 
-## Anti-goals (would make it a failure even if it works)
+**Non-goals (for now):** spell checking, OCR, speech, translation, romanization, the lunar calendar (good libraries already exist: momentkh, Chhankitek), binary `.doc`, PDF, keyboards, fonts and shaping.
 
-- **Changing meaning silently.** A normalizer that "fixes" a valid word into a different word, or a converter that loses text, is worse than nothing. Every change must be testable and, in the UI, visible.
-- **Uploading people's files.** The website converts files in the browser; nothing is sent anywhere. The bot holds files in memory only and never stores or logs them.
-- **Copying code or data without respecting its license.** See [prior-art.md](prior-art.md).
-- **Claiming to be better than existing tools without numbers.** Every comparison is backed by a published test set.
+**Anti-goals: these would make it a failure even if it works**
 
-## Constraints
+- **Changing meaning silently.** `normalize` must render the same as its input. Anything that can change meaning (`fold`, fixing mistakes) is a separate, named operation, and the website shows every change.
+- **Uploading people's text or files.** The website processes everything on the device. The bot keeps files in memory only and never stores or logs them.
+- **Ignoring licenses.** Every ported table and algorithm names its source and license, and crates carry the license their contents require.
+- **Unbacked claims.** Every comparison with another tool is backed by published test data.
 
-- Free to run: static website, a small VPS for the bot, no paid APIs.
-- Core crate: no network, no async, no system dependencies; compiles to `wasm32-unknown-unknown`.
-- Author works in Rust (khqr-rs, checksen, dual-rail) and TypeScript.
-
-## Approaches considered
+## 4. Approaches considered
 
 | | Approach | Trade-off |
 |---|---|---|
-| A | **Wrap existing tools** (call Tha, SIL's normalizer and the JS converter from one front end) | Fastest start, but three languages and runtimes, nothing runs offline in a browser and Python together, and licenses are mixed. |
-| B | **One Rust core, ported from specs and checked against existing tools** (chosen) | More work up front, but one implementation everywhere, small WASM, and existing tools become the test oracle instead of a dependency. |
-| C | **A web app only** (TypeScript, reuse the npm packages) | Quickest visible result, but no Python or Rust users, so it does not help samleng-tts, speech-to-text or checksen. |
+| A | Wrap the existing tools behind one front end | Fast start, but three runtimes, nothing works offline in the browser together with Python, and licenses are mixed. |
+| **B** | **One Rust core: ported from the specs and reference implementations, checked against existing tools by differential testing** | More work up front, but one implementation everywhere, a small WASM file, and existing tools become test oracles instead of dependencies. |
+| C | A web app only, using the npm packages | Quickest visible result, but helps no Rust or Python users, so not samleng-tts, speech-to-text or checksen. |
 
-B was chosen because the library is meant to be the shared layer for the other projects, which run in Python (samleng-tts) and Rust (checksen).
+**B is chosen** because the library is meant to be the shared layer for projects in Rust and Python.
 
-## Architecture
+## 5. Architecture
 
 ```
 khmer-rs/
 ├── crates/
-│   ├── khmer/          core: normalize, legacy, numbers, split (no deps beyond tables)
-│   ├── khmer-docx/     .docx in, .docx out (zip + XML), uses khmer
-│   ├── khmer-cli/      `khmer normalize | convert | say | read | split`
-│   ├── khmer-wasm/     wasm-bindgen bindings for the website and npm
-│   └── khmer-py/       PyO3 bindings, built with maturin
-├── bot/                Telegram bot (teloxide)
-├── web/                website (SvelteKit, static)
-├── data/               tables (legacy font maps, number words, dictionary) with sources
-├── tests/golden/       shared test cases, compared against other tools
-└── docs/
+│   ├── khmer/            core (MIT): cluster, normalize, check, fold, confusable, numbers, split
+│   ├── khmer-legacy/     legacy font tables and conversion (license: see §11)
+│   ├── khmer-office/     .docx and .odt in → out, lossless except converted runs
+│   ├── khmer-cli/        `khmer normalize|check|fold|convert|say|read|split|lint`
+│   ├── khmer-wasm/       wasm-bindgen; npm package `khmer-rs`
+│   └── khmer-py/         PyO3 + maturin; PyPI package `khmer-rs`
+├── integrations/         tantivy tokenizer, GitHub Action (later: Postgres via pgrx)
+├── bot/                  Telegram bot
+├── web/                  website (SvelteKit 3, static, PWA, Telegram Mini App mode)
+├── data/                 tables with source + license headers
+├── tests/golden/         shared cases, run by every binding
+└── tools/oracle/         scripts that run other tools for differential tests (not shipped)
 ```
 
-Every layer above `khmer` is thin. Behavior lives in the core so the website, bot and Python give the same answer for the same input.
+All behavior lives in the crates; bindings, the bot and the website are thin. Every public function returns its result **and a change list** (span, before, after, reason code), so any surface can explain what it did.
 
-### Core modules
+### 5.1 `cluster`
 
-**`normalize`**: reorder each syllable cluster into the order UTN #61 defines; fix common typing mistakes that have one unambiguous intended form (for example a doubled vowel sign, or a deprecated character with a standard replacement); report each change with its position so the UI can show it. Two levels: `safe` (only reordering that cannot change meaning) and `fix` (also replacing known mistakes). Never touches non-Khmer text.
+Splits text into orthographic syllables (base + robat? + coengs + shifter? + vowels + modifiers + final?) using the character categories of UTN #61. Everything else builds on it. Zero-allocation iterator over `&str`.
 
-**`legacy`**: map tables per font family (Limon first: it is the most common; ABC next), plus the reordering legacy fonts need (in Limon, some vowels are typed before the consonant they follow in Unicode). Output always goes through `normalize`. Also a detector that guesses whether pasted Latin-looking text is legacy-encoded Khmer, with a confidence score, so the website can offer conversion.
+### 5.2 `normalize` (render-preserving)
 
-**`numbers`**: `say` turns digits into Khmer words (cardinals, decimals, money in riel and dollars, dates, times, percentages, phone numbers read digit by digit). `read` does the reverse for speech-to-text transcripts. Both Khmer digits (០–៩) and ASCII digits are accepted.
+A port of **khnormal**, the MIT reference implementation in UTN #61 by SIL Global:
 
-**`split`**: syllable clusters (needed for cursor movement, line breaking and the other modules), then words using a dictionary with maximal matching, building on or learning from [chamkho](https://crates.io/crates/chamkho) (Apache-2.0).
+1. Categorize each character (Base, Robat, Coeng, Shift, ZWNJ, VPre, VB, VA, VPost, MS, MF, final-coeng ZWJ).
+2. Inside each syllable, stable-sort components by category.
+3. Collapse repeated invisible characters after a coeng.
+4. Replace "do not use" sequences with their equivalents (for example `17C1 17B8` → `17BE`, `17C1 17B6` → `17C4`, `17BE 17B6` → `17C4 17B8`).
+5. Apply the consonant-shifter rules (series 1/2 context, `17BB` + above vowel → shifter, ZWNJ only where it changes rendering).
+6. Robat directly after the base; coeng ro after other coengs.
 
-### khmer-docx
+Output is never longer than input and renders the same. Modern Khmer (`km`) by default; Middle Khmer (`xhm`) as an option, as in the reference.
 
-A `.docx` is a zip of XML parts. For `word/document.xml`, headers, footers, footnotes and endnotes: find text runs whose font (directly or through `styles.xml`) is a known legacy font, merge adjacent runs in the same font and formatting (a word can be split across runs), convert, and replace the font with a Unicode Khmer font chosen by the user (default: Khmer OS Siemreap, falling back to Noto Sans Khmer). Everything else in the zip is copied byte for byte. A report lists what changed and anything skipped.
+**Implementation:** the reference uses look-behind regexes, which Rust's `regex` crate does not support. Rather than pulling in `fancy-regex`, khmer-rs implements the rules as hand-written matching over the categorized cluster. That gives speed, a small WASM size and clear error positions. The Python reference (and SIL's TypeScript `khmer-normalizer`) run as **differential oracles** over large corpora: any disagreement fails the build until it is explained.
 
-### Website (`web/`)
+### 5.3 `check`
 
-Pages, each one tool, Khmer by default with English:
+The `khtest` counterpart: is this text valid under UTN #61? It returns each invalid span with a reason (for example "vowel before coeng", "two vowels", "deprecated character ឣ"). Used by the website's checker, `khmer lint`, and anything that wants to accept only clean text (forms, datasets).
 
-1. **Fix text**: paste text, see it normalized with changes highlighted, copy the result.
-2. **Convert legacy text**: paste Limon/ABC text, get Unicode.
-3. **Convert a .docx**: drop a file, download the converted file and see the report. Runs in a Web Worker.
-4. **Numbers**: type digits and see the words, or the reverse.
-5. **Split**: see where the words are.
+### 5.4 `fold` (search key, not for display)
 
-Promise on every page: "Your text and files never leave your device."
+For indexes and matching only:
 
-### Bot (`bot/`)
+- normalize first, then
+- coeng da → coeng ta (UTN #61's preferred storage for Modern Khmer),
+- deprecated characters → replacements (ឣ → អ, ឤ → អា, ៘ → ។ល។),
+- intentional confusables from UTN #61's table (for example `17C9`/`17CA` + above vowel ↔ `17BB` + above vowel),
+- remove ZWSP, ZWNJ, ZWJ, soft hyphen,
+- Khmer digits ↔ ASCII digits (option).
 
-Send a `.docx` and get it back converted with a short report; send text to get it normalized (or converted, if it looks like legacy text); `/say 15000៛` and `/read …` for numbers. Khmer and English replies. Files are kept in memory only, never stored or logged; size cap 20 MB; per-user rate limit in memory (moka), like checksen.
+Similar in spirit to Trey Jones's Khmer syllable reordering, which Wikimedia's search plugin uses as an Elasticsearch filter.
 
-## Tech stack
+### 5.5 `confusable`
+
+A skeleton function in the style of Unicode UTS #39, built from UTN #61's confusables tables (for example ទ្ប vs ឡ, ឪ vs ឱ). Two strings that could fool a reader produce the same skeleton. checksen can use it to catch Khmer bank names spelled with lookalike sequences.
+
+### 5.6 `legacy`
+
+- **Encodings:** the ones in KhmerConverter's data: Limon, ABC, ABC-ZWSP, ABC2, ABC3, Baidok, FK, Kaoh Kong, Khek, Rasmei, Truth. Limon and ABC are tested and documented first.
+- **Both directions.** Legacy → Unicode always ends with `normalize`. Unicode → legacy serves software that cannot shape Unicode Khmer (AutoCAD, some printers).
+- **Bytes, not strings.** Legacy text is byte-based (cp1252 on Windows). Inputs can be bytes, cp1252-decoded strings, or characters in the Private Use Area `U+F020–U+F0FF`, which Word can use for symbol-charset fonts (mapped back by subtracting `0xF000`; to be confirmed on real Limon documents). Every path that real files show is tested.
+- **Reordering:** legacy fonts store visual order (pre-base vowels and coeng ro before the consonant); conversion moves them to logical order before normalizing.
+- **Detection:** `legacy::detect(text) -> Option<(Encoding, confidence)>` scores pasted Latin-looking text against each table plus a small Khmer syllable model, so the website can say "this looks like Limon text, convert it?"
+- **Font names → encoding:** a table of real font names (Limon S1–S7, R1–R5, F1–F7, LmnTT…, ABC-TEXT-…) so documents are detected by font, not by guessing.
+
+### 5.7 `numbers`
+
+- `say`: cardinals (up to at least 10¹⁵, with ពាន់, ម៉ឺន, សែន, លាន…), decimals, negatives, ordinals, riel (៛, រៀល) and dollars ($, ដុល្លារ, with cents), dates in common Cambodian formats, times, percentages, phone numbers digit by digit, ranges. Khmer and ASCII digits both accepted. Policy options where usage varies (for example reading 10,000 as ម៉ឺន or ដប់ពាន់).
+- `read`: inverse, for speech-to-text transcripts: words → digits, money, dates.
+- **Implementation choice, decided in M6 by measurement:** (a) hand-written rules checked against Tha; or (b) compile Tha's Apache-2.0 finite-state grammars to FST files and run them with `rustfst` in Rust (to verify that `rustfst` reads them and builds for WASM). That would match Tha's behavior exactly, at the cost of data size. Also checked against CLDR's Khmer number spell-out rules (Unicode license).
+
+### 5.8 `split`
+
+- Syllable clusters (from §5.1).
+- Words, pluggable: `Dictionary` (maximal matching over a word list, building on chamkho, Apache-2.0) and `Icu` (ICU4X `icu_segmenter`, which uses an LSTM model for Khmer). Both are measured on the same test set and the better default wins; ICU is feature-gated because of its data size.
+- `insert_zwsp`: add zero-width spaces between words, which helps line breaking in apps without Khmer dictionaries.
+
+### 5.9 Rules version
+
+Normalization rules may change as UTN #61 evolves. Every crate exports `RULES_VERSION`, and normalized output is stable within a version, so search indexes know when to re-index. A change in output is a minor-version bump with a changelog entry listing what changed.
+
+## 6. Office documents (`khmer-office`)
+
+**Approach:** stream-rewrite the XML parts with `quick-xml` and copy every other zip entry byte for byte. A library that parses into a model and writes it back (such as `docx-rs`) can drop features it doesn't model, which is unacceptable for people's documents.
+
+**.docx details** (WordprocessingML):
+
+- Parts: `document.xml`, headers, footers, footnotes, endnotes, comments, text boxes (`w:txbxContent`), and `styles.xml` for inherited fonts.
+- A run is legacy text when its effective `w:rFonts` (`w:ascii`/`w:hAnsi`, or inherited from its style or the document defaults) names a known legacy font. `w:sym` elements with a legacy font are handled too.
+- **Merging runs:** Word splits a word across runs (spell-check marks, revision ids). Adjacent runs with the same font and formatting are merged before converting, otherwise a split syllable converts wrongly.
+- **Complex-script properties:** Word renders Khmer with the complex-script font and properties. So converted runs set `w:rFonts w:cs` (and the other slots) to the chosen Unicode font, and copy size and style into their complex-script versions: `w:sz` → `w:szCs`, `w:b` → `w:bCs`, `w:i` → `w:iCs`. Without this, bold and size are lost. The complex-script language is set to `km-KH` (exact attribute to be confirmed against what Word writes).
+- **Fonts offered:** Khmer OS Siemreap and Khmer OS Battambang (widely installed in Cambodia; to confirm with users), Noto Sans/Serif Khmer, and Google-Fonts families (Battambang, Siemreap, Kantumruy Pro) for people who open files in Google Docs.
+- Revisions (tracked changes), fields and hyperlinks are preserved; only text nodes inside legacy runs change.
+- **Report:** runs converted per font, anything skipped and why (for example an unknown legacy font).
+
+**.odt:** the same approach on `content.xml` and `styles.xml` (`style:font-name-complex`, `fo:font-size-complex`…).
+
+**Safety:** caps on total uncompressed size, entry count and compression ratio (zip bombs); no DTD or entity expansion; macro-enabled `.docm` is refused by the bot and passed through unchanged by the library.
+
+## 7. Website (`web/`)
+
+**Home is the "Text doctor":** paste text and see, at once:
+
+```
+┌────────────────────────────────────────────────────────┐
+│  បិទភ្ជាប់អត្ថបទ / Paste Khmer text                     │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │ ...                                              │  │
+│  └──────────────────────────────────────────────────┘  │
+│  ⚠ Looks like Limon text (94%)       [Convert]         │
+│  ● 3 syllables typed out of order    [Fix]  (shown)    │
+│  ● 1 coeng da that should be ta      [Fix]             │
+│  ● Mixed Khmer and ASCII digits      [Make all Khmer]  │
+│  [Copy result]                                         │
+└────────────────────────────────────────────────────────┘
+```
+
+Other pages: **Convert a document** (drop `.docx`/`.odt`, choose a font, download, read the report); **Numbers** (both directions); **Words** (split, insert ZWSP); **Developers** (API docs, playground, links to crates.io, npm and PyPI).
+
+**Platform features:**
+- **Offline** after first visit: a service worker caches the app and the `.wasm`.
+- **Installable** (PWA). On Android, the **Web Share Target API** lets people share a `.docx` from their file manager or Telegram straight into the installed app.
+- **Telegram Mini App mode:** the bot opens the same site inside Telegram, so conversion still happens on the phone.
+- All work runs in a **Web Worker** so the page never freezes; big files show progress.
+- **Khmer typography:** self-hosted Kantumruy Pro (UI) and Noto Sans Khmer (text), both OFL; taller line height for stacked coengs (W3C Khmer layout requirements); no third-party requests at all.
+- Khmer first, English second; WCAG 2.2 AA; keyboard accessible.
+- **Budgets:** first load under 300 KB gzipped excluding fonts; core `.wasm` under 250 KB gzipped (word-splitting data loads only on the Words page); a 100-page `.docx` converts in under 2 s on a mid-range Android phone.
+
+## 8. Bot (`bot/`)
+
+- Send `.docx`/`.odt` → converted file back, plus a short report.
+- Send text → the doctor's findings and a fixed version.
+- `/say 15000៛`, `/read …`, `/split …`, and inline mode (`@bot text`) for quick fixes in any chat.
+- A button that opens the Mini App for on-device conversion.
+- Khmer and English; files in memory only, never stored or logged; 20 MB cap; rate limits in memory (`moka`); teloxide patterns shared with checksen.
+
+## 9. Integrations
+
+- **`khmer lint`** and a **GitHub Action**: check Khmer strings in translation files (JSON, YAML, `.po`, `.arb`, `.strings`) for invalid, unnormalized and legacy text, with file and line in the output.
+- **tantivy tokenizer** (`integrations/tantivy`): normalize + fold + split, for Rust search engines.
+- **Upstream contributions:** offer normalization and folding to `charabia` (the tokenizer behind Meilisearch), so Khmer search improves where people already are.
+- Later: a Postgres extension with `pgrx` for Khmer full-text search.
+
+## 10. Tech stack
 
 | Part | Choice | Why |
 |---|---|---|
-| Core | Rust stable, MSRV pinned, `#![forbid(unsafe_code)]` | Same as khqr-rs. |
-| Tables | Plain data files in `data/`, compiled in with `include_str!` or a build script | Easy to review, cite and correct by pull request. |
-| `.docx` | `zip` + `quick-xml` | Both are pure Rust and compile to WASM. |
-| WASM | `wasm-bindgen` + `wasm-pack`, published to npm as `khmer-rs` | Same as khqr-wasm. |
-| Python | PyO3 + maturin, abi3 wheels, published to PyPI as `khmer-rs` | `khmer` on PyPI is taken by an unrelated bioinformatics package. |
+| Core | Rust stable, MSRV pinned, `#![forbid(unsafe_code)]`, `no_std` + `alloc` where practical | Same as khqr-rs; `no_std` keeps WASM small and allows embedded use. |
+| Tables | Data files in `data/` with source and license headers, turned into Rust by `build.rs` (perfect hashing with `phf`) | Reviewable, cite-able, fast. |
+| Office | `zip` + `quick-xml` | Pure Rust, WASM-friendly, streaming. |
+| Numbers (option b) | `rustfst` | Runs Tha's compiled grammars. |
+| Words (option) | `icu_segmenter` (ICU4X) | Khmer LSTM model, Unicode license. |
 | CLI | `clap` | |
-| Bot | `teloxide`, `tokio`, `moka` | Same as checksen, so the patterns carry over. |
-| Website | **SvelteKit 2 + Svelte 5 + TypeScript**, `adapter-static`, Vite, Tailwind CSS 4 | Fully static (no server to run or pay for), small bundles, file-based routes for `/km` and `/en`. Next.js would need a server for nothing; plain HTML (as in the feedback repo) gets messy with five tools, two languages and a worker. |
-| Website, offline | Service worker caching the app and the `.wasm` | Works with no connection after the first visit. |
-| Website, fonts | Self-hosted Noto Sans Khmer and Kantumruy Pro (both OFL) | No requests to Google Fonts, keeping the "nothing leaves your device" promise. |
-| Website, tests | Vitest for logic, Playwright for the pages | |
-| Hosting | Cloudflare Pages (website), the existing VPS (bot) | Free; static. |
-| CI | GitHub Actions: `fmt`, `clippy -D warnings`, tests, WASM build, Python wheel build, golden tests, web build and tests | Same gate style as khqr-rs and checksen. |
+| WASM | `wasm-bindgen`, `wasm-pack`, `wasm-opt` | Same as khqr-wasm. |
+| Python | PyO3 + maturin, abi3 wheels for Linux, macOS, Windows | `khmer` on PyPI is an unrelated package, so the name is `khmer-rs`. |
+| Bot | `teloxide`, `tokio`, `moka` | Same as checksen. |
+| Website | **SvelteKit 3 + Svelte 5 + TypeScript**, `adapter-static`, Vite, Tailwind CSS 4, Paraglide (messages) | Fully static, small bundles, file-based `/km` and `/en` routes, nothing to run on a server. |
+| Website tests | Vitest, Playwright (including a mobile profile), Lighthouse CI for the budgets | |
+| Hosting | Cloudflare Pages (website), existing VPS (bot) | Free. |
+| CI | GitHub Actions | See §12. |
 
-Package names checked on 10 December 2026: crate `khmer` is free on crates.io; `khmer-rs` is free on npm and PyPI.
+## 11. Licensing: decision needed
 
-## How results stay trustworthy
+| Part | Source | License | Plan |
+|---|---|---|---|
+| `normalize`, `check`, confusables | UTN #61 khnormal (SIL Global), SIL `khmer-normalizer` | MIT | Port with credit; core stays MIT. |
+| `numbers` | Tha | Apache-2.0 | Oracle; if its grammars are used (option b), add Apache NOTICE. |
+| `split` | chamkho / ICU4X | Apache-2.0 / Unicode | Compatible. |
+| **`legacy` tables** | **KhmerConverter `fontdata.xml`**, via seanghay's port | **LGPL-2.1** | **Decision needed, see below.** |
 
-- **Golden tests** in `tests/golden/` (JSON Lines: input, expected output, source of the case). Every binding runs the same file.
-- **Cross-checks** against existing tools, run by a script outside CI that writes a disagreement report: Tha for numbers, SIL's khmer-normalizer for normalization, the JS legacy converter for Limon. Each disagreement is reviewed by a native speaker and becomes a golden case either way.
-- **Round-trip properties** (`proptest`): normalizing twice equals normalizing once; normalized text renders the same as the input; `read(say(n)) == n`.
-- **Fuzzing** (`cargo-fuzz`) of `normalize`, `legacy` and `khmer-docx` for panics, like khqr-rs.
-- **Real documents**: a small set of legacy `.docx` files with permission to publish, converted and checked by hand.
+For the legacy tables there are two ways:
 
-## Decided in conversation
+1. **Port KhmerConverter's tables into a separate crate, `khmer-legacy`, licensed LGPL-2.1-or-later.** Proven tables for 11 encodings, with their original tests. The core stays MIT. Everything we publish is open source, so the website and bot meet LGPL easily; closed-source users of `khmer-legacy` would have LGPL duties. **Recommended:** fastest and most reliable.
+2. **Build new tables from the fonts themselves** (render every glyph of each freely distributed legacy font, map it by hand with a small labeling tool, have a native speaker review). Everything stays MIT, but it takes weeks per encoding and there's more risk of mistakes. KhmerConverter would be used only to report disagreements.
 
-- Build a Khmer text toolkit in Rust (chosen 10 December 2026 over a Telegram shop and other ideas).
-- It needs a good website, and a bot.
-- New public repo on the author's GitHub; plans live here.
-- `CLAUDE.md` stays local: not pushed and not listed in `.gitignore` (it is in `.git/info/exclude`).
+## 12. Quality
 
-## Left to the builder (my calls, open to change)
+- **Golden tests** (`tests/golden/*.jsonl`: `input`, `expected`, `op`, `source`, `note`), run by Rust, WASM (Node) and Python in CI.
+- **Differential tests** against khnormal (Python), SIL `khmer-normalizer` (TS), KhmerConverter (JS) and Tha (Python), run on corpora: Khmer Wikipedia and the FineWeb-2 Khmer subset (used for testing only, never shipped). Disagreements go to `tests/disagreements/` for native-speaker review and become golden cases either way.
+- **Properties** (`proptest`): normalize is idempotent and never lengthens text; `fold(normalize(x)) == fold(x)`; `check(normalize(x))` reports no ordering errors; `read(say(n)) == n`; legacy round trip for text that is valid in both.
+- **Rendering check** (tools, not CI): shape input and output with HarfBuzz (`rustybuzz`) and compare glyph sequences, which proves "renders the same" mechanically.
+- **Fuzzing** (`cargo-fuzz`): every public function and the office reader.
+- **Benchmarks** (`criterion`) and WASM size tracked in CI; regressions fail.
+- **Real documents:** a set of legacy `.docx` and `.odt` files published with permission, with expected output checked by hand.
+- **CI gate:** `cargo fmt --check`, `clippy -D warnings`, tests on Linux, macOS and Windows, WASM build and size budget, Python wheel build and tests, golden tests in every binding, web build, Vitest, Playwright and Lighthouse budgets.
 
-- Repo name `khmer-rs`, crate `khmer`, npm and PyPI name `khmer-rs`.
-- The website stack above, and Cloudflare Pages.
-- Limon before ABC; `.docx` before other formats.
-- MIT license, matching khqr-rs.
-- Names for the website and bot (not decided).
+## 13. Releases
+
+- Workspace versioning as in khqr-rs; `CHANGELOG.md`; `RULES_VERSION` separate from crate versions.
+- Release automation publishes crates, npm and PyPI wheels from a tag.
+- Security policy (`SECURITY.md`) for the office reader.
+
+## 14. Decided, my calls, open questions
+
+**Decided by the author**
+- A Khmer text toolkit in Rust, with a good website and a bot (10 December 2026).
+- Public repo on the author's GitHub; plans live here.
+- `CLAUDE.md` stays local: not pushed and not in `.gitignore` (it is in `.git/info/exclude`).
+
+**My calls (open to change)**
+- Names: repo `khmer-rs`, crate `khmer`, npm and PyPI `khmer-rs`.
+- The stack in §10; SvelteKit 3 over Next.js because there's no server to run.
+- Order: normalize and check first (the best-documented and most-used foundation), then the website, legacy fonts, documents, bot, numbers, words.
+- `normalize` is render-preserving only; anything else is `fold` or an explicit fix.
+- MIT for the core.
+
+**Open questions for the author**
+1. Legacy tables: LGPL crate (recommended) or new tables from the fonts? (§11)
+2. Names for the website and bot.
+3. A domain for the website, or a `pages.dev` subdomain to start?
