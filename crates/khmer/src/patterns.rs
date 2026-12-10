@@ -1,4 +1,7 @@
 //! The reference's `khres` regex fragments, with verbose whitespace and comments removed.
+//!
+//! Copyright (c) 2021-2024, SIL Global. Licensed under the MIT license:
+//! https://opensource.org/licenses/MIT. Ported to Rust for khmer-rs.
 
 use std::sync::LazyLock;
 
