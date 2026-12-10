@@ -5,7 +5,7 @@ use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use clap::{CommandFactory, FromArgMatches, Parser, Subcommand, ValueEnum};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand, ValueEnum};
 use khmer::{Lang, ProblemKind, Reason};
 use serde_json::json;
 
@@ -19,33 +19,73 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// Put Khmer text in the standard order without changing how it looks
-    Normalize(Options),
+    Normalize {
+        #[command(flatten)]
+        lang: LangOpt,
+        #[command(flatten)]
+        input: Input,
+    },
     /// Report text that breaks the Khmer encoding structure; exits 1 if any
-    Check(Options),
+    Check {
+        #[command(flatten)]
+        lang: LangOpt,
+        #[command(flatten)]
+        input: Input,
+    },
     /// Build a search key: normalized, without invisible or deprecated characters
-    Fold(Options),
+    Fold {
+        /// Map Khmer digits to ASCII
+        #[arg(long)]
+        ascii_digits: bool,
+        #[command(flatten)]
+        input: Input,
+    },
     /// Build a key that lookalike texts share
-    Skeleton(Options),
+    Skeleton {
+        #[command(flatten)]
+        input: Input,
+    },
 }
 
-#[derive(clap::Args)]
-struct Options {
-    /// Files to read; stdin when none
-    files: Vec<PathBuf>,
+#[derive(Args)]
+struct LangOpt {
     #[arg(long, value_enum, default_value = "km")]
     lang: LangArg,
-    /// Map Khmer digits to ASCII (fold)
-    #[arg(long)]
-    ascii_digits: bool,
+}
+
+#[derive(Args)]
+struct Input {
+    /// Files to read; stdin when none or `-`
+    files: Vec<PathBuf>,
     /// Print one JSON object per input line
     #[arg(long)]
     json: bool,
 }
 
-#[derive(ValueEnum, Clone, Copy, PartialEq, Eq)]
+#[derive(ValueEnum, Clone, Copy)]
 enum LangArg {
     Km,
     Xhm,
+}
+
+impl LangOpt {
+    fn lang(&self) -> Lang {
+        match self.lang {
+            LangArg::Km => Lang::Km,
+            LangArg::Xhm => Lang::Xhm,
+        }
+    }
+}
+
+impl Command {
+    fn input(&self) -> &Input {
+        match self {
+            Command::Normalize { input, .. }
+            | Command::Check { input, .. }
+            | Command::Fold { input, .. }
+            | Command::Skeleton { input } => input,
+        }
+    }
 }
 
 fn main() -> ExitCode {
@@ -59,6 +99,8 @@ fn main() -> ExitCode {
     match run(&cli.command) {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::from(1),
+        // The reader stopped early (`| head`); that's not a failure.
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("khmer: {e}");
             ExitCode::from(2)
@@ -68,23 +110,19 @@ fn main() -> ExitCode {
 
 /// Returns Ok(false) when `check` found a problem.
 fn run(command: &Command) -> io::Result<bool> {
-    let (Command::Normalize(o) | Command::Check(o) | Command::Fold(o) | Command::Skeleton(o)) =
-        command;
-    let files = &o.files;
     let mut out = BufWriter::new(io::stdout().lock());
     let mut clean = true;
-    if files.is_empty() {
-        clean &= process(command, "-", io::stdin().lock(), &mut out)?;
-    }
-    for path in files {
-        let file = File::open(path)
-            .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", path.display())))?;
-        clean &= process(
-            command,
-            &path.display().to_string(),
-            BufReader::new(file),
-            &mut out,
-        )?;
+    let files = &command.input().files;
+    let stdin = [PathBuf::from("-")];
+    for path in if files.is_empty() { &stdin[..] } else { files } {
+        if path.as_os_str() == "-" {
+            clean &= process(command, "-", io::stdin().lock(), &mut out)?;
+        } else {
+            let file = File::open(path)
+                .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", path.display())))?;
+            let name = path.display().to_string();
+            clean &= process(command, &name, BufReader::new(file), &mut out)?;
+        }
     }
     out.flush()?;
     Ok(clean)
@@ -93,27 +131,41 @@ fn run(command: &Command) -> io::Result<bool> {
 fn process(
     command: &Command,
     name: &str,
-    input: impl BufRead,
+    mut input: impl BufRead,
     out: &mut impl Write,
 ) -> io::Result<bool> {
-    let (Command::Normalize(o) | Command::Check(o) | Command::Fold(o) | Command::Skeleton(o)) =
-        command;
-    let lang = match o.lang {
-        LangArg::Km => Lang::Km,
-        LangArg::Xhm => Lang::Xhm,
-    };
+    let json = command.input().json;
     let mut clean = true;
-    for (i, line) in input.split(b'\n').enumerate() {
-        let line = String::from_utf8(line?).map_err(|_| {
+    let mut buf = Vec::new();
+    for number in 1.. {
+        buf.clear();
+        if input.read_until(b'\n', &mut buf)? == 0 {
+            break;
+        }
+        let ending = if buf.ends_with(b"\r\n") {
+            "\r\n"
+        } else if buf.ends_with(b"\n") {
+            "\n"
+        } else {
+            ""
+        };
+        buf.truncate(buf.len() - ending.len());
+        let line = std::str::from_utf8(&buf).map_err(|_| {
             io::Error::new(
                 io::ErrorKind::InvalidData,
-                format!("{name}:{}: not UTF-8", i + 1),
+                format!("{name}:{number}: not UTF-8"),
             )
         })?;
-        match command {
-            Command::Normalize(_) => {
-                let n = khmer::normalize_with(&line, lang);
-                if o.json {
+        let text = match command {
+            Command::Check { lang, .. } => {
+                let problems = khmer::check(line, lang.lang());
+                clean &= problems.is_empty();
+                write_problems(out, name, number, line, &problems, json)?;
+                continue;
+            }
+            Command::Normalize { lang, .. } => {
+                let n = khmer::normalize_with(line, lang.lang());
+                if json {
                     let changes: Vec<_> = n
                         .changes
                         .iter()
@@ -128,50 +180,54 @@ fn process(
                         })
                         .collect();
                     writeln!(out, "{}", json!({ "text": n.text, "changes": changes }))?;
-                } else {
-                    writeln!(out, "{}", n.text)?;
+                    continue;
                 }
+                n.text
             }
-            Command::Check(_) => {
-                let problems = khmer::check(&line, lang);
-                clean &= problems.is_empty();
-                if o.json {
-                    let list: Vec<_> = problems
-                        .iter()
-                        .map(|p| json!({ "start": p.range.start, "end": p.range.end, "kind": kind(p.kind, &line[p.range.clone()]) }))
-                        .collect();
-                    writeln!(out, "{}", json!({ "line": i + 1, "problems": list }))?;
-                } else {
-                    for p in &problems {
-                        let col = line[..p.range.start].chars().count() + 1;
-                        writeln!(
-                            out,
-                            "{name}:{}:{col}: {}",
-                            i + 1,
-                            kind(p.kind, &line[p.range.clone()])
-                        )?;
-                    }
-                }
-            }
-            Command::Fold(_) | Command::Skeleton(_) => {
-                let text = match command {
-                    Command::Fold(_) => khmer::fold(
-                        &line,
-                        khmer::FoldOptions {
-                            ascii_digits: o.ascii_digits,
-                        },
-                    ),
-                    _ => khmer::skeleton(&line),
-                };
-                if o.json {
-                    writeln!(out, "{}", json!({ "text": text }))?;
-                } else {
-                    writeln!(out, "{text}")?;
-                }
-            }
+            Command::Fold { ascii_digits, .. } => khmer::fold(
+                line,
+                khmer::FoldOptions {
+                    ascii_digits: *ascii_digits,
+                },
+            ),
+            Command::Skeleton { .. } => khmer::skeleton(line),
+        };
+        if json {
+            writeln!(out, "{}", json!({ "text": text }))?;
+        } else {
+            write!(out, "{text}{ending}")?;
         }
     }
     Ok(clean)
+}
+
+fn write_problems(
+    out: &mut impl Write,
+    name: &str,
+    number: usize,
+    line: &str,
+    problems: &[khmer::Problem],
+    json: bool,
+) -> io::Result<()> {
+    if json {
+        let list: Vec<_> = problems
+            .iter()
+            .map(|p| json!({ "start": p.range.start, "end": p.range.end, "kind": kind(p.kind, &line[p.range.clone()]) }))
+            .collect();
+        return writeln!(out, "{}", json!({ "line": number, "problems": list }));
+    }
+    // Problems come in order, so the column is counted incrementally.
+    let (mut pos, mut col) = (0, 1);
+    for p in problems {
+        col += line[pos..p.range.start].chars().count();
+        pos = p.range.start;
+        writeln!(
+            out,
+            "{name}:{number}:{col}: {}",
+            kind(p.kind, &line[p.range.clone()])
+        )?;
+    }
+    Ok(())
 }
 
 fn kind(kind: ProblemKind, text: &str) -> String {

@@ -99,3 +99,81 @@ fn normalize_json() {
             predicate::str::contains(r#""text":"ខ្មែរ""#).and(predicate::str::contains("reordered")),
         );
 }
+
+#[test]
+fn dash_reads_stdin() {
+    khmer()
+        .args(["normalize", "-"])
+        .write_stdin("ខែ្មរ\n")
+        .assert()
+        .success()
+        .stdout("ខ្មែរ\n");
+}
+
+#[test]
+fn keeps_line_endings() {
+    khmer()
+        .arg("normalize")
+        .write_stdin("ខែ្មរ\r\nabc")
+        .assert()
+        .success()
+        .stdout("ខ្មែរ\r\nabc");
+}
+
+#[test]
+fn rejects_flags_that_do_not_apply() {
+    khmer()
+        .args(["fold", "--lang", "xhm"])
+        .write_stdin("")
+        .assert()
+        .code(2);
+    khmer()
+        .args(["normalize", "--ascii-digits"])
+        .write_stdin("")
+        .assert()
+        .code(2);
+    khmer()
+        .args(["skeleton", "--lang", "km"])
+        .write_stdin("")
+        .assert()
+        .code(2);
+}
+
+#[test]
+fn closed_pipe_is_not_an_error() {
+    use std::io::Read;
+    use std::process::{Command as Std, Stdio};
+    let mut child = Std::new(assert_cmd::cargo::cargo_bin("khmer"))
+        .arg("normalize")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    drop(child.stdout.take());
+    let input = "ក\n".repeat(200_000);
+    let mut stdin = child.stdin.take().unwrap();
+    let writer = std::thread::spawn(move || {
+        use std::io::Write;
+        let _ = stdin.write_all(input.as_bytes());
+    });
+    let status = child.wait().unwrap();
+    writer.join().unwrap();
+    let mut err = String::new();
+    child
+        .stderr
+        .take()
+        .unwrap()
+        .read_to_string(&mut err)
+        .unwrap();
+    assert!(status.success(), "status {status:?}, stderr {err:?}");
+    assert_eq!(err, "");
+}
+
+#[test]
+fn many_problems_on_one_line_are_fast() {
+    let input = format!("{}\n", "\u{17D2}".repeat(300_000));
+    let t = std::time::Instant::now();
+    khmer().arg("check").write_stdin(input).assert().code(1);
+    assert!(t.elapsed().as_secs_f32() < 3.0);
+}

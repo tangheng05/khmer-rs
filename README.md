@@ -31,7 +31,7 @@ $ printf "ា\n" | khmer check
 -:1:1: missing base
 ```
 
-`khmer normalize|check|fold|skeleton [FILE...] [--lang km|xhm] [--ascii-digits] [--json]` reads files or stdin line by line. `check` exits 1 when it finds a problem.
+`khmer normalize|check [--lang km|xhm]`, `khmer fold [--ascii-digits]` and `khmer skeleton` read files (or stdin, or `-`) line by line and keep line endings; `--json` prints one object per line. `check` exits 1 when it finds a problem.
 
 ## Documents
 
