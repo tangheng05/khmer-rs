@@ -1,0 +1,10 @@
+/target
+**/*.rs.bk
+.env
+node_modules/
+web/.svelte-kit/
+web/build/
+pkg/
+__pycache__/
+*.so
+.DS_Store
