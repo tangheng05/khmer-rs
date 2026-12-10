@@ -1,6 +1,6 @@
 # Roadmap
 
-Each milestone ends with something people can use. Design: [docs/design.md](docs/design.md). Research: [docs/research.md](docs/research.md).
+Each milestone ends with something people can use. Design: [docs/design.md](docs/design.md). Research: [docs/research.md](docs/research.md). Plan for M0–M1: [docs/plans/2026-12-10-m0-m1-normalize.md](docs/plans/2026-12-10-m0-m1-normalize.md).
 
 ## M0: Foundations
 
@@ -8,7 +8,7 @@ Each milestone ends with something people can use. Design: [docs/design.md](docs
 - [ ] CI on Linux, macOS, Windows: fmt, clippy `-D warnings`, tests, WASM build
 - [ ] Golden test format (`tests/golden/*.jsonl`) and runner
 - [ ] Character categories (UTN #61) and `cluster` iterator
-- [ ] `tools/oracle/`: run khnormal (Python) and khmer-normalizer (TS) on any input
+- [ ] `tools/oracle/`: run the reference khnormal/khtest (Python) on any input
 - [ ] Test corpus script (Khmer Wikipedia, FineWeb-2 Khmer sample), kept out of git
 
 ## M1: Normalize, check, fold
@@ -19,7 +19,7 @@ Each milestone ends with something people can use. Design: [docs/design.md](docs
 - [ ] `fold`: coeng da → ta, deprecated characters, confusables, invisible characters, digit option
 - [ ] `confusable` skeletons from UTN #61's tables
 - [ ] `RULES_VERSION`
-- [ ] Differential test against both oracles on the corpus: zero unexplained disagreements
+- [ ] Differential test against the reference on the corpus: zero unexplained disagreements
 - [ ] Properties (idempotent, never longer, fold ∘ normalize = fold); fuzz targets; criterion benchmarks
 - [ ] CLI: `khmer normalize | check | fold`
 - [ ] Publish `khmer` 0.1 to crates.io

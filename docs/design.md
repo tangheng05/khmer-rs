@@ -95,7 +95,7 @@ A port of **khnormal**, the MIT reference implementation in UTN #61 by SIL Globa
 
 Output is never longer than input and renders the same. Modern Khmer (`km`) by default; Middle Khmer (`xhm`) as an option, as in the reference.
 
-**Implementation:** the reference uses look-behind regexes, which Rust's `regex` crate does not support. Rather than pulling in `fancy-regex`, khmer-rs implements the rules as hand-written matching over the categorized cluster. That gives speed, a small WASM size and clear error positions. The Python reference (and SIL's TypeScript `khmer-normalizer`) run as **differential oracles** over large corpora: any disagreement fails the build until it is explained.
+**Implementation:** a faithful port. The reference's replacement rules use look-ahead, which Rust's `regex` crate does not support, so they run on `fancy-regex` (backtracking, like Python's `re`), one short syllable at a time. `check`'s variable-length look-behind is evaluated by hand. If `fancy-regex` breaks the WASM size budget in M2, the rules are rewritten by hand with the differential test as the safety net. The reference's coeng da → ta step is part of `normalize` (the two render identically); its lunar-date rules can never fire inside a syllable and are not ported. The Python reference (and SIL's TypeScript `khmer-normalizer`) run as **differential oracles** over large corpora: any disagreement fails the build until it is explained.
 
 ### 5.3 `check`
 
@@ -105,10 +105,8 @@ The `khtest` counterpart: is this text valid under UTN #61? It returns each inva
 
 For indexes and matching only:
 
-- normalize first, then
-- coeng da → coeng ta (UTN #61's preferred storage for Modern Khmer),
+- normalize first (which already stores coeng da as coeng ta, UTN #61's preferred form), then
 - deprecated characters → replacements (ឣ → អ, ឤ → អា, ៘ → ។ល។),
-- intentional confusables from UTN #61's table (for example `17C9`/`17CA` + above vowel ↔ `17BB` + above vowel),
 - remove ZWSP, ZWNJ, ZWJ, soft hyphen,
 - Khmer digits ↔ ASCII digits (option).
 
