@@ -3,8 +3,10 @@
 #![forbid(unsafe_code)]
 
 mod category;
+mod cluster;
 
 pub use category::{category, Category};
+pub use cluster::{clusters, Cluster, Clusters};
 
 /// Version of the normalization rules; output is stable within a version.
 pub const RULES_VERSION: &str = "1";
