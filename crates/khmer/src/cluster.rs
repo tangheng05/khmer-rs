@@ -43,7 +43,6 @@ fn recategorize(prev: Option<(char, Category)>, c: char) -> Category {
 }
 
 /// Every char with its byte offset and re-categorized category.
-#[allow(dead_code)] // used by normalize (Task 4)
 pub(crate) fn categories(text: &str) -> Vec<(usize, char, Category)> {
     let mut prev = None;
     text.char_indices()

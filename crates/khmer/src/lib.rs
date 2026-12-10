@@ -4,9 +4,12 @@
 
 mod category;
 mod cluster;
+mod normalize;
+mod patterns;
 
 pub use category::{category, Category};
 pub use cluster::{clusters, Cluster, Clusters};
+pub use normalize::{normalize, normalize_with, Change, Normalized, Reason};
 
 /// Version of the normalization rules; output is stable within a version.
 pub const RULES_VERSION: &str = "1";
