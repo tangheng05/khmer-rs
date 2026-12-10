@@ -12,3 +12,4 @@ __pycache__/
 crates/khmer/fuzz/target
 crates/khmer/fuzz/corpus
 crates/khmer/fuzz/artifacts
+tests/disagreements/*.tsv
