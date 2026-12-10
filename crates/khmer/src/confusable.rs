@@ -114,4 +114,16 @@ mod tests {
             assert_eq!(skeleton(&s), s, "{x:?}");
         }
     }
+
+    #[test]
+    fn every_table_row_is_confusable() {
+        let mut dead = Vec::new();
+        for (source, target) in TABLE.iter() {
+            let (a, b) = (format!("ស{source}"), format!("ស{target}"));
+            if !confusable(&a, &b) {
+                dead.push(format!("{source:?} -> {target:?}"));
+            }
+        }
+        assert!(dead.is_empty(), "rows that never apply: {dead:?}");
+    }
 }

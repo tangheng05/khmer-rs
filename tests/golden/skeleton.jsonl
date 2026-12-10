@@ -1,0 +1,9 @@
+{"op": "skeleton", "lang": "km", "input": "ឪ", "expected": "ឱ", "source": "UTN #61 confusables", "note": "ឪ looks like ឱ"}
+{"op": "skeleton", "lang": "km", "input": "ឳ", "expected": "ឱ", "source": "UTN #61 confusables", "note": "ឳ looks like ឱ"}
+{"op": "skeleton", "lang": "km", "input": "ទ្ប", "expected": "ឡ", "source": "UTN #61 confusables", "note": "ទ្ប looks like ឡ"}
+{"op": "skeleton", "lang": "km", "input": "ទ្ឡ", "expected": "ឡ", "source": "UTN #61 confusables", "note": "ទ្ឡ looks like ឡ"}
+{"op": "skeleton", "lang": "km", "input": "ឫ", "expected": "ប្ញ", "source": "UTN #61 confusables", "note": "ឫ looks like ប្ញ"}
+{"op": "skeleton", "lang": "km", "input": "កៈ", "expected": "ក:", "source": "UTN #61 confusables", "note": "yuukaleapintu looks like a colon"}
+{"op": "skeleton", "lang": "km", "input": "៨៓", "expected": "᧠", "source": "UTN #61 confusables", "note": "lunar date sign"}
+{"op": "skeleton", "lang": "km", "input": "១២", "expected": "12", "source": "UTN #61 confusables", "note": "digits to ASCII"}
+{"op": "skeleton", "lang": "km", "input": "ឣ", "expected": "អ", "source": "UTN #61 confusables", "note": "deprecated, via fold"}
