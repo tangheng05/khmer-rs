@@ -1,0 +1,24 @@
+[package]
+name = "khmer"
+description = "Khmer text tools: normalize, check, fold and confusable skeletons (UTN #61)"
+keywords = ["khmer", "unicode", "normalization", "cambodia", "text"]
+categories = ["text-processing", "internationalization"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+fancy-regex = { version = "0.21", default-features = false, features = ["std", "variable-lookbehinds"] }
+
+[dev-dependencies]
+serde_json = "1"
+proptest = "1"
+criterion = "0.8.2"
+
+[[bench]]
+name = "normalize"
+harness = false

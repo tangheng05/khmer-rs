@@ -1,0 +1,10 @@
+khmer-rs
+Copyright (c) 2026 Draxler. Licensed under the MIT license (see LICENSE).
+
+The normalization and checking rules in crates/khmer are ported from khnormal,
+the reference implementation of Unicode Technical Note #61 "Khmer Encoding
+Structure" (https://www.unicode.org/notes/tn61/), published by SIL Global at
+https://github.com/sillsdev/khmer-character-specification:
+
+    Copyright (c) 2021-2024, SIL Global.
+    Licensed under the MIT license: https://opensource.org/licenses/MIT

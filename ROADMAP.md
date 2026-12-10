@@ -4,24 +4,25 @@ Each milestone ends with something people can use. Design: [docs/design.md](docs
 
 ## M0: Foundations
 
-- [ ] Cargo workspace (`crates/khmer`, `crates/khmer-cli`), MIT, toolchain and rustfmt as in khqr-rs
-- [ ] CI on Linux, macOS, Windows: fmt, clippy `-D warnings`, tests, WASM build
-- [ ] Golden test format (`tests/golden/*.jsonl`) and runner
-- [ ] Character categories (UTN #61) and `cluster` iterator
-- [ ] `tools/oracle/`: run the reference khnormal/khtest (Python) on any input
-- [ ] Test corpus script (Khmer Wikipedia, FineWeb-2 Khmer sample), kept out of git
+- [x] Cargo workspace (`crates/khmer`, `crates/khmer-cli`), MIT, toolchain and rustfmt as in khqr-rs
+- [x] CI on Linux, macOS, Windows: fmt, clippy `-D warnings`, tests, WASM build
+- [x] Golden test format (`tests/golden/*.jsonl`) and runner
+- [x] Character categories (UTN #61) and `cluster` iterator
+- [x] `tools/oracle/`: run the reference khnormal/khtest (Python) on any input
+- [x] Test corpus script (Khmer Wikipedia), kept out of git
+- [ ] FineWeb-2 Khmer sample for the corpus
 
 ## M1: Normalize, check, fold
 
-- [ ] `normalize` ported from khnormal: category sort, invisible-character cleanup, "do not use" replacements, shifter rules, robat and coeng ro order
-- [ ] Change list with spans and reason codes
-- [ ] `check` (khtest counterpart) with reasons
-- [ ] `fold`: coeng da → ta, deprecated characters, confusables, invisible characters, digit option
-- [ ] `confusable` skeletons from UTN #61's tables
-- [ ] `RULES_VERSION`
-- [ ] Differential test against the reference on the corpus: zero unexplained disagreements
-- [ ] Properties (idempotent, never longer, fold ∘ normalize = fold); fuzz targets; criterion benchmarks
-- [ ] CLI: `khmer normalize | check | fold`
+- [x] `normalize` ported from khnormal: category sort, invisible-character cleanup, "do not use" replacements, shifter rules, robat and coeng ro order
+- [x] Change list with spans and reason codes
+- [x] `check` (khtest counterpart) with reasons
+- [x] `fold`: coeng da → ta, deprecated characters, invisible characters, digit option (confusables are in `skeleton`)
+- [x] `confusable` skeletons from UTN #61's tables
+- [x] `RULES_VERSION`
+- [x] Differential test against the reference on the corpus: zero unexplained disagreements
+- [x] Properties (idempotent, never longer, fold ∘ normalize = fold); fuzz targets; criterion benchmarks
+- [x] CLI: `khmer normalize | check | fold | skeleton`
 - [ ] Publish `khmer` 0.1 to crates.io
 
 ## M2: Website v1, Text doctor

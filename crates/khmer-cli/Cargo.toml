@@ -1,0 +1,25 @@
+[package]
+name = "khmer-cli"
+description = "Command-line Khmer text tools: normalize, check, fold and skeleton"
+keywords = ["khmer", "unicode", "normalization", "cli"]
+categories = ["command-line-utilities", "text-processing"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "khmer"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive", "string"] }
+khmer = { path = "../khmer", version = "0.1.0" }
+serde_json = "1.0.157"
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
+predicates = "3.1.4"

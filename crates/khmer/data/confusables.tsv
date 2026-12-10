@@ -1,0 +1,43 @@
+# Confusables from UTN #61 V2 "Khmer Encoding Structure", tables "Intentional confusable mappings"
+# and "Other confusables" (https://www.unicode.org/notes/tn61/, Unicode license).
+# Rows the table shares with normalize or fold (do-not-use vowels, coeng ro order, deprecated
+# characters, coeng da) are left out: skeleton() folds first. Sources are in normalized order,
+# because skeleton() matches them against folded text.
+source_hex	target_hex	note
+1791 17D2 17A1	17A1	intentional: identical in many fonts
+17C9 17B7	17BB 17B7	intentional: shifter with above vowel looks like -u
+17CA 17B7	17BB 17B7	intentional
+17C9 17B8	17BB 17B8	intentional
+17CA 17B8	17BB 17B8	intentional
+17C9 17B9	17BB 17B9	intentional
+17CA 17B9	17BB 17B9	intentional
+17C9 17BA	17BB 17BA	intentional
+17CA 17BA	17BB 17BA	intentional
+17C9 17BE	17BB 17BE	intentional
+17CA 17BE	17BB 17BE	intentional
+17C9 17B6 17C6	17BB 17B6 17C6	intentional
+17CA 17B6 17C6	17BB 17B6 17C6	intentional
+17C9 17D0	17BB 17D0	intentional
+1791 17D2 1794	17A1	other: subtle difference
+17D2 17A1	17D2 1794	other
+17D3	17C6	other: both look like U+030A (the table maps each to 030A)
+17C8	003A	other: yuukaleapintu and colon
+17BE 17D2 1799	17BF	other
+17D2 1799 17BE	17BF	other
+17D2 1799 17C1	17C0	other: table lists 17C0 ~ 17C1 17D2 1799
+17AB	1794 17D2 1789	other
+17AD 17B6	1789	other
+17AE 17B6	1789	other
+1796 17D2 1789 17B6	1789	other: table lists 1796 17B6 17D2 1789
+17AD	1796 17D2 1789	other
+17B0	1796 17D2 178B	other
+17D2 1792	17D2 178B	other
+17AA	17B1	other
+17B3	17B1	other
+17A7 17B7	17B1	other
+17A7 17CC	17B1	other
+17A7 17CD	17B1	other
+17A7 17CA	17A8	other
+17A7 17D1	17A8	other
+1789 17D2 179C	1796 17D2 179C 17B6	other
+17E8 17D3	19E0	other

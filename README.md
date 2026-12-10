@@ -2,7 +2,7 @@
 
 Khmer text tools in Rust that run everywhere: put Khmer text in one standard order, check it for invalid or lookalike sequences, convert old Limon and ABC documents to Unicode (keeping their formatting), say numbers as Khmer words and back, and split words. As a library, a CLI, in the browser, in Python and through a Telegram bot.
 
-> **Status:** planning. Nothing is published yet. See the [roadmap](ROADMAP.md).
+> **Status:** early. The `khmer` crate and CLI are ready for 0.1 but not published yet. See the [roadmap](ROADMAP.md).
 
 ## What it is for
 
@@ -12,6 +12,26 @@ Khmer text tools in Rust that run everywhere: put Khmer text in one standard ord
 - **Words.** Khmer has no spaces between words; khmer-rs finds them.
 
 For everyone else there will be a website that does all of this in your browser (your text and files never leave your device) and a Telegram bot.
+
+## Usage
+
+```rust
+use khmer::{check, confusable, fold, normalize, FoldOptions, Lang};
+
+assert_eq!(normalize("ខែ្មរ"), "ខ្មែរ"); // vowel typed before the subscript
+assert!(check("ខ្មែរ", Lang::Km).is_empty());
+assert_eq!(fold("ខ្មែរ\u{200B}ភាសា", FoldOptions::default()), "ខ្មែរភាសា");
+assert!(confusable("ឪ", "ឱ"));
+```
+
+```sh
+$ echo "ខែ្មរ" | khmer normalize
+ខ្មែរ
+$ printf "ា\n" | khmer check
+-:1:1: missing base
+```
+
+`khmer normalize|check|fold|skeleton [FILE...] [--lang km|xhm] [--ascii-digits] [--json]` reads files or stdin line by line. `check` exits 1 when it finds a problem.
 
 ## Documents
 

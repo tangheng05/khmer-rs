@@ -1,0 +1,13 @@
+{"op": "fold", "lang": "km", "input": "ខ្មែរ​ភាសា", "expected": "ខ្មែរភាសា", "source": "khmer-rs", "note": "ZWSP removed"}
+{"op": "fold", "lang": "km", "input": "ឣ", "expected": "អ", "source": "khmer-rs", "note": "deprecated ឣ"}
+{"op": "fold", "lang": "km", "input": "ឤ", "expected": "អា", "source": "khmer-rs", "note": "deprecated ឤ"}
+{"op": "fold", "lang": "km", "input": "៘", "expected": "។ល។", "source": "khmer-rs", "note": "deprecated ៘"}
+{"op": "fold", "lang": "km", "input": "ក឴", "expected": "ក", "source": "khmer-rs", "note": "inherent vowel AQ removed"}
+{"op": "fold", "lang": "km", "input": "ក឵", "expected": "ក", "source": "khmer-rs", "note": "inherent vowel AA removed"}
+{"op": "fold", "lang": "km", "input": "ក‌ា", "expected": "កា", "source": "khmer-rs", "note": "ZWNJ removed"}
+{"op": "fold", "lang": "km", "input": "ក‍", "expected": "ក", "source": "khmer-rs", "note": "ZWJ removed"}
+{"op": "fold", "lang": "km", "input": "ក­ខ", "expected": "កខ", "source": "khmer-rs", "note": "soft hyphen removed"}
+{"op": "fold", "lang": "km", "input": "ស្ដី", "expected": "ស្តី", "source": "khmer-rs", "note": "coeng da to ta"}
+{"op": "fold", "lang": "km", "input": "ខែ្មរ", "expected": "ខ្មែរ", "source": "khmer-rs", "note": "normalized"}
+{"op": "fold", "lang": "km", "input": "១២៣", "expected": "123", "source": "khmer-rs", "note": "ASCII digits", "ascii_digits": true}
+{"op": "fold", "lang": "km", "input": "១២៣", "expected": "១២៣", "source": "khmer-rs", "note": "digits kept by default"}
